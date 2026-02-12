@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>टॉकिंग रैबिट</title>
+    <style>
+        /* सभी CSS same रहेगा - कोई बदलाव नहीं */
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Comic Sans MS', cursive, sans-serif; overflow: hidden; height: 100vh; touch-action: manipulation; }
+
+        /* Welcome Screen */
+        #welcomeScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 1000; transition: opacity 0.5s ease; }
+        #welcomeImage { width: 90%; max-width: 400px; height: auto; border-radius: 30px; border: 8px solid rgba(255,255,255,0.3); box-shadow: 0 20px 60px rgba(0,0,0,0.3); animation: float 3s ease-in-out infinite; }
+        @keyframes float { 0%,100%{transform:translateY(0px);}50%{transform:translateY(-20px);} }
+        #playButton { margin-top: 40px; padding: 20px 40px; font-size: 32px; font-weight: bold; text-transform: uppercase; color: white; background: linear-gradient(145deg,#ff69b4,#ff1493); border: none; border-radius: 60px; box-shadow: 0 10px 30px rgba(255,105,180,0.4),inset 0 5px 15px rgba(255,255,255,0.3),inset 0 -5px 15px rgba(255,20,147,0.2); text-shadow: 2px 2px 4px rgba(0,0,0,0.3); cursor: pointer; animation: pulse 1.5s ease-in-out infinite,glow 2s ease-in-out infinite alternate; position: relative; overflow: hidden; }
+        @keyframes pulse { 0%,100%{transform:scale(1);}50%{transform:scale(1.08);} }
+        @keyframes glow { from{box-shadow:0 10px 30px rgba(255,105,180,0.4),inset 0 5px 15px rgba(255,255,255,0.3);}to{box-shadow:0 20px 40px rgba(255,105,180,0.6),inset 0 5px 15px rgba(255,255,255,0.4);} }
+        .ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.6); transform: scale(0); animation: ripple-animation 0.6s linear; pointer-events: none; }
+        @keyframes ripple-animation { to{transform:scale(4);opacity:0;} }
+
+        /* Main Screen - सभी styles compressed */
+        #mainScreen{position:fixed;top:0;left:0;width:100%;height:100%;opacity:0;transition:opacity 0.5s ease;}#videoBackground{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;background:linear-gradient(135deg,#a8edea 0%,#fed6e3 100%);}
+        .tap-zone{position:absolute;opacity:0;cursor:pointer;z-index:10;}#headZone{top:15%;left:50%;width:150px;height:150px;margin-left:-75px;border-radius:50%;}#bodyZone{top:35%;left:50%;width:180px;height:200px;margin-left:-90px;border-radius:90px/100px;}#feetZone{bottom:25%;left:50%;width:200px;height:100px;margin-left:-100px;border-radius:100px/50px;}
+        #controls{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);display:flex;gap:25px;z-index:20;padding:20px;}.control-btn{width:80px;height:80px;border-radius:50%;border:none;font-size:32px;color:white;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,0.3);transition:all 0.3s ease;position:relative;overflow:hidden;}.control-btn:active{transform:scale(0.95);}
+        @media(max-width:600px){.control-btn{width:70px;height:70px;font-size:28px;}#controls{gap:20px;}}@media(max-width:400px){.control-btn{width:60px;height:60px;font-size:24px;}#controls{gap:15px;}}#laughBtn{background:linear-gradient(145deg,#fbbf24,#f59e0b);}#micBtn{width:90px;height:90px;font-size:24px;background:linear-gradient(145deg,#ff69b4,#ff1493);position:relative;}@media(max-width:600px){#micBtn{width:80px;height:80px;}}@media(max-width:400px){#micBtn{width:70px;height:70px;}}#micBtn::before{content:'';position:absolute;width:20px;height:25px;background:white;border-radius:10px 10px 0 0;top:50%;left:50%;transform:translate(-50%,-20%);z-index:2;}#micBtn::after{content:'';position:absolute;width:16px;height:16px;background:white;border-radius:50%;top:60%;left:50%;transform:translate(-50%,-50%);z-index:2;}#musicBtn{background:linear-gradient(145deg,#a78bfa,#8b5cf6);}
+        #statusBadge{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:linear-gradient(145deg,#a78bfa,#8b5cf6);color:white;padding:12px 24px;border-radius:25px;font-size:18px;font-weight:bold;box-shadow:0 8px 25px rgba(167,139,250,0.4);opacity:0;transform:translateX(-50%) translateY(-20px);transition:all 0.3s ease;z-index:30;text-shadow:1px 1px 2px rgba(0,0,0,0.3);}#statusBadge.show{opacity:1;transform:translateX(-50%) translateY(0);}
+        .particle{position:fixed;pointer-events:none;font-size:24px;animation:particleFloat 1.5s ease-out forwards;z-index:50;}@keyframes particleFloat{0%{opacity:1;transform:translateY(0) scale(1) rotate(0deg);}100%{opacity:0;transform:translateY(-100px) scale(0.5) rotate(360deg);}}.falling-emoji{position:fixed;pointer-events:none;font-size:28px;animation:fall 4s linear forwards;z-index:50;}@keyframes fall{0%{opacity:1;transform:translateY(-100px) rotate(0deg);}100%{opacity:0;transform:translateY(100vh) rotate(720deg);}}.shake{animation:shake 0.5s ease-in-out;}@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-10px) rotate(-2deg);}75%{transform:translateX(10px) rotate(2deg);}}
+        #exitModal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.8);display:none;justify-content:center;align-items:center;z-index:10000;}#exitDialog{background:linear-gradient(145deg,#a78bfa,#ff69b4);padding:40px;border-radius:30px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.5);max-width:90%;}#exitDialog h2{color:white;font-size:24px;margin-bottom:20px;text-shadow:2px 2px 4px rgba(0,0,0,0.3);}.modal-btn{padding:15px 30px;margin:10px;border:none;border-radius:25px;font-size:18px;font-weight:bold;cursor:pointer;box-shadow:0 8px 25px rgba(0,0,0,0.3);}#yesBtn{background:linear-gradient(145deg,#ff69b4,#ff1493);color:white;}#noBtn{background:linear-gradient(145deg,#06b6d4,#0891b2);color:white;}
+        @media(max-width:600px){#welcomeImage{max-width:320px;}#playButton{font-size:28px;padding:18px 36px;}}@media(max-width:400px){#welcomeImage{max-width:280px;}#playButton{font-size:24px;padding:16px 32px;}}
+        @keyframes pulse-mic{0%{transform:scale(1);}50%{transform:scale(1.1);}100%{transform:scale(1);}}.pulse{animation:pulse-mic 1s infinite;}
+        audio{display:none;}
+    </style>
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div id="welcomeScreen">
+        <!-- DUMMY RABBIT IMAGE (Canvas से generated) -->
+        <canvas id="welcomeImage" width="400" height="400" style="width:90%;max-width:400px;height:auto;border-radius:30px;border:8px solid rgba(255,255,255,0.3);box-shadow:0 20px 60px rgba(0,0,0,0.3);animation:float 3s ease-in-out infinite;"></canvas>
+        <button id="playButton">▶ प्ले</button>
+    </div>
+
+    <!-- Main App Screen -->
+    <div id="mainScreen">
+        <!-- DUMMY VIDEO BACKGROUND -->
+        <canvas id="videoBackground" style="position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;background:linear-gradient(135deg,#a8edea 0%,#fed6e3 100%);"></canvas>
+
+        <div id="headZone" class="tap-zone"></div>
+        <div id="bodyZone" class="tap-zone"></div>
+        <div id="feetZone" class="tap-zone"></div>
+
+        <div id="controls">
+            <button id="laughBtn" class="control-btn">😄</button>
+            <button id="micBtn" class="control-btn"></button>
+            <button id="musicBtn" class="control-btn">🎵</button>
+        </div>
+
+        <div id="statusBadge">टॉकिंग रैबिट तैयार है!</div>
+    </div>
+
+    <!-- Exit Modal -->
+    <div id="exitModal">
+        <div id="exitDialog">
+            <h2>क्या आप बाहर निकलना चाहते हैं?</h2>
+            <button id="yesBtn" class="modal-btn">हां</button>
+            <button id="noBtn" class="modal-btn">नहीं</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DUMMY MEDIA SETUP ====================
+        // Welcome Rabbit Image
+        const canvasWelcome = document.getElementById('welcomeImage');
+        const ctxWelcome = canvasWelcome.getContext('2d');
+        drawRabbit(ctxWelcome, canvasWelcome.width, canvasWelcome.height);
+
+        function drawRabbit(ctx, w, h) {
+            ctx.fillStyle = '#ffdbac'; ctx.fillRect(50, 100, w-100, h-150); // Body
+            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(120, 80, 40, 0, Math.PI*2); ctx.arc(280, 80, 40, 0, Math.PI*2); ctx.fill(); // Ears
+            ctx.fillStyle = '#ff69b4'; ctx.beginPath(); ctx.arc(150, 150, 25, 0, Math.PI*2); ctx.arc(250, 150, 25, 0, Math.PI*2); ctx.fill(); // Eyes
+            ctx.fillStyle = '#000'; ctx.beginPath(); ctx.arc(145, 145, 8, 0, Math.PI*2); ctx.arc(255, 145, 8, 0, Math.PI*2); ctx.fill(); // Pupils
+            ctx.fillStyle = '#ff1493'; ctx.beginPath(); ctx.arc(200, 190, 15, 0, Math.PI*2); ctx.fill(); // Nose
+        }
+
+        // Video Background Animation
+        const canvasVideo = document.getElementById('videoBackground');
+        const ctxVideo = canvasVideo.getContext('2d');
+        let videoFrame = 0; let videoState = 'idle';
+
+        function animateVideoBackground() {
+            ctxVideo.fillStyle = `hsl(${120 + videoFrame*2 % 60}, 50%, 80%)`; ctxVideo.fillRect(0, 0, canvasVideo.width, canvasVideo.height);
+            if (videoState === 'laughing') { ctxVideo.fillStyle = '#fbbf24'; for(let i=0;i<10;i++) ctxVideo.beginPath(), ctxVideo.arc(Math.random()*canvasVideo.width, Math.random()*canvasVideo.height, 5+Math.sin(videoFrame*0.1+i)*2, 0, Math.PI*2), ctxVideo.fill(); }
+            videoFrame++;
+            requestAnimationFrame(animateVideoBackground);
+        }
+        animateVideoBackground();
+
+        // ==================== STATE & DOM ====================
+        const AppState = {WELCOME:'welcome',IDLE:'idle',LISTENING:'listening',TALKING:'talking',LAUGHING:'laughing',MUSIC:'music'};
+        let currentState = AppState.WELCOME;
+        let laughCount = 0, musicCount = 0, isRecording = false;
+
+        const welcomeScreen = document.getElementById('welcomeScreen');
+        const mainScreen = document.getElementById('mainScreen');
+        const statusBadge = document.getElementById('statusBadge');
+        const playButton = document.getElementById('playButton');
+        const laughBtn = document.getElementById('laughBtn');
+        const micBtn = document.getElementById('micBtn');
+        const musicBtn = document.getElementById('musicBtn');
+        const exitModal = document.getElementById('exitModal');
+
+        // ==================== UTILITIES ====================
+        function showStatus(message, duration=2000) { statusBadge.textContent=message; statusBadge.classList.add('show'); setTimeout(()=>statusBadge.classList.remove('show'),duration); }
+        function vibrate(duration=50) { if(navigator.vibrate) navigator.vibrate(duration); }
+        function createRipple(e) { const btn=e.currentTarget, rect=btn.getBoundingClientRect(), size=Math.max(rect.width,rect.height), x=e.clientX-rect.left-size/2, y=e.clientY-rect.top-size/2, ripple=document.createElement('span'); ripple.classList.add('ripple'); ripple.style.width=ripple.style.height=size+'px'; ripple.style.left=x+'px'; ripple.style.top=y+'px'; btn.appendChild(ripple); setTimeout(()=>ripple.remove(),600); }
+        function createParticles(x,y) { ['💖','✨','🌟','💫','♥️','💎','💝','💗','🌸'].forEach((emoji,i)=>setTimeout(()=>{const p=document.createElement('div');p.classList.add('particle');p.textContent=emoji;p.style.left=(x+(Math.random()-0.5)*100)+'px';p.style.top=y+'px';p.style.animationDelay=i*100+'ms';document.body.appendChild(p);setTimeout(()=>p.remove(),1500);},i*100)); }
+        function createFallingEmojis(emoji,count=15) { for(let i=0;i<count;i++) setTimeout(()=>{const e=document.createElement('div');e.classList.add('falling-emoji');e.textContent=emoji;e.style.left=(Math.random()*window.innerWidth)+'px';e.style.animationDelay=i*200+'ms';document.body.appendChild(e);setTimeout(()=>e.remove(),6000);},i*150); }
+        function setState(newState) { currentState=newState; mainScreen.classList.add('shake'); setTimeout(()=>mainScreen.classList.remove('shake'),500); vibrate(100); }
+
+        // ==================== PLAY BUTTON - MAIN FIX ====================
+        playButton.addEventListener('click', (e) => {
+            console.log('🎮 PLAY BUTTON CLICKED!'); // Debug
+            createRipple(e);
+            vibrate(100);
+            
+            // IMMEDIATE TRANSITION - NO DEPENDENCIES
+            welcomeScreen.style.opacity = '0';
+            setTimeout(() => {
+                welcomeScreen.style.display = 'none';
+                mainScreen.style.opacity = '1';
+                currentState = AppState.IDLE;
+                videoState = 'idle';
+                showStatus('🎉 टॉकिंग रैबिट तैयार है! टच करो!');
+                
+                // Setup tap zones after transition
+                setupTapZones();
+            }, 300);
+        });
+
+        // ==================== TAP ZONES ====================
+        function setupTapZones() {
+            const zones = [
+                {id:'headZone', msgs:['हेहे! गुदगुदी हो रही है!','हा हा हा!','बस करो! हाहा!']},
+                {id:'bodyZone', msgs:['हाहाहा!','गुदगुदी!','खिलखिल!']},
+                {id:'feetZone', msgs:['पैरों में गुदगुदी!','हा हा हा!','मजा आ गया!']}
+            ];
+            zones.forEach(zone => {
+                document.getElementById(zone.id).addEventListener('click', (e) => {
+                    if(currentState !== AppState.IDLE) return;
+                    const rect = e.currentTarget.getBoundingClientRect();
+                    createParticles(rect.left + rect.width/2, rect.top + rect.height/2);
+                    showStatus(zone.msgs[Math.floor(Math.random()*zone.msgs.length)]);
+                    vibrate(50);
+                });
+            });
+        }
+
+        // ==================== CONTROL BUTTONS ====================
+        laughBtn.addEventListener('click', () => {
+            if(currentState === AppState.LAUGHING) return;
+            setState(AppState.LAUGHING); videoState = 'laughing'; showStatus('😂 हा हा हा हा!'); createFallingEmojis('😂');
+            laughCount = 0; setTimeout(()=>{laughCount++; if(laughCount<2){showStatus('हाहाहा! 😂');}else{setState(AppState.IDLE);videoState='idle';showStatus('टॉकिंग रैबिट तैयार!');}},1000);
+        });
+
+        musicBtn.addEventListener('click', () => {
+            if(currentState === AppState.MUSIC) return;
+            setState(AppState.MUSIC); videoState = 'music'; showStatus('🎵 चलो नाचते हैं!'); createFallingEmojis('🎵');
+            musicCount = 0; setTimeout(()=>{musicCount++; if(musicCount<2){showStatus('डांस करो! 🕺');}else{setState(AppState.IDLE);videoState='idle';showStatus('टॉकिंग रैबिट तैयार!');}},1200);
+        });
+
+        micBtn.addEventListener('click', async () => {
+            if(currentState === AppState.LISTENING || isRecording) return;
+            try {
+                setState(AppState.LISTENING); videoState = 'listening'; showStatus('👂 सुन रहा है...'); micBtn.classList.add('pulse');
+                isRecording = true;
+                setTimeout(() => {
+                    isRecording = false; setState(AppState.TALKING); videoState = 'talking'; showStatus('🐰 खरगोश बोल रहा है...');
+                    setTimeout(() => { setState(AppState.IDLE); videoState = 'idle'; showStatus('फिर खेलो! 🎮'); micBtn.classList.remove('pulse'); }, 3000);
+                }, 2000);
+            } catch(e) { showStatus('माइक आज काम नहीं करेगा! 😅'); setState(AppState.IDLE); }
+        });
+
+        // ==================== BACK BUTTON ====================
+        let backHandled = false;
+        window.addEventListener('popstate', () => {
+            if(currentState !== AppState.WELCOME && !backHandled) {
+                backHandled = true; exitModal.style.display = 'flex'; history.pushState(null, null, location.href);
+            }
+        });
+        document.getElementById('yesBtn').onclick = () => { currentState=AppState.WELCOME; mainScreen.style.opacity='0'; welcomeScreen.style.display='flex'; welcomeScreen.style.opacity='1'; exitModal.style.display='none'; };
+        document.getElementById('noBtn').onclick = () => exitModal.style.display='none';
+
+        history.pushState(null, null, location.href);
+        console.log('🚀 टॉकिंग रैबिट FULLY LOADED - NO FILES NEEDED! 🎉');
+    </script>
+</body>
+</html>
